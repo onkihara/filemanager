@@ -162,7 +162,8 @@ class B3Controller extends Controller
             'thumb_url' => $filemodel->icon(),
             'path' => $filemodel->getFilepath(),
             'vpath' => $filemodel->getVirtualpath(),
-            'id' => $filemodel->getKey()
+            'id' => $filemodel->ID,
+            'uuid' => $filemodel->UUID
        ]);
 
     }

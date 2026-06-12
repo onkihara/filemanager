@@ -103,9 +103,8 @@ class FilesController extends Controller
      */
     public function getFile($id, Request $request, File $file)
     {
-        // get the file entry
-        $file = $file->findOrFail($id);
-        $filepath = $file->getFilepath();
+        // get the file entry by uuid (or id)
+        $file = File::byId($id);
 
         // @TODO: Accesscontrol!
 
@@ -167,7 +166,8 @@ class FilesController extends Controller
         }
 
         return response()->json([
-            'id' => $filemodel->getKey(),
+            'id' => $filemodel->ID,
+            'uuid' => $filemodel->UUID,
             'success' => trans('filemanager.upload.success')]);
     }
 
@@ -180,7 +180,7 @@ class FilesController extends Controller
     public function delete(Request $request)
     {
         // file finden
-        $file = (new File)->findOrFail($request->id);
+        $file = File::byId($request->id);
 
         // permissions ok?
         if (Gate::denies('delete-file',$file)) {
@@ -324,9 +324,9 @@ class FilesController extends Controller
     }
 
 
-    public function fileData(int $id)
+    public function fileData(int|string $id)
     {
-        $file = (new File)->findOrFail($id);
+        $file = File::byId($id);
         return $file->getAttributes();
     }
 

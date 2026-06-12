@@ -20,7 +20,7 @@ Artisan::command('inspire', function () {
 
 
 // media conversion command
-Artisan::command('media:convert {id} {path} {thumbpath} {file} {disk} {thumbdisk}', function (int $id, string $path, string $thumbpath, string $file, string $disk, string $thumbdisk) {
+Artisan::command('media:convert {id} {path} {thumbpath} {file} {disk} {thumbdisk}', function (int|string $id, string $path, string $thumbpath, string $file, string $disk, string $thumbdisk) {
     $processor = new \App\Custom\MediaProcessor($path, $thumbpath, $file, $disk, $thumbdisk);
     try {
         $processor->run($id);

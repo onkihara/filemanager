@@ -26,7 +26,7 @@ class MediaConvertedListener
      */
     public function handle(MediaConvertedEvent $event)
     {
-        $this->file = File::find($event->file->getKey());
+        $this->file = File::byId($event->file->getKey());
         $this->mediaprocessor = $event->mediaprocessor;
         $this->type = $this->mediaprocessor->hasVideo ? 'video' : ($this->mediaprocessor->hasAudio ? 'audio' : 'unknown');
         $this->filepath = $this->mediaprocessor->getTargetFilePath($this->type);

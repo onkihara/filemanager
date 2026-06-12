@@ -127,7 +127,7 @@ class B3ControllerTest extends TestCase
         $resp = json_decode($response->getContent());
         $this->assertTrue($resp->success);
         Storage::disk('files')->assertExists($resp->path);
-        $this->assertEquals(route('image',['id' => $resp->id]),$resp->url);
+        $this->assertEquals(route('image',['id' => $resp->uuid]),$resp->url);
         $file_id = $resp->id;
 
         // test replace file (default): there should be only one file
@@ -140,7 +140,7 @@ class B3ControllerTest extends TestCase
         // file-ids should match
         $this->assertEquals($file_id,$resp->id);
 
-       // test do not replace: there should be another file
+        // test do not replace: there should be another file
         $response = $this->post($this->url.'/api/b3/v1/upload', [
             'file' => $file,
             'path' => $path,

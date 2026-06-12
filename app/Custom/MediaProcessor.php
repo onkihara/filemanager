@@ -17,7 +17,7 @@ class MediaProcessor
 {
     public bool $hasVideo = false;
     public bool $hasAudio = false;
-    public int $file_id;
+    public mixed $file_id;
     public ?Dimension $dimensions = null;
 
     private String $disk;
@@ -73,7 +73,7 @@ class MediaProcessor
     }
         
         
-    public function run(int $file_id)
+    public function run(mixed $file_id)
     {
         $this->file_id = $file_id;
 
@@ -96,13 +96,23 @@ class MediaProcessor
         if ($this->hasVideo) {
             $ffmpeg = FFMpeg::create();
             $media = $ffmpeg->open($this->absoriginal);
+            $this->createPath($targetpath);
             $media->frame(TimeCode::fromSeconds(config('filemanager.thumbnail.frame_seconds')))->save($targetpath.$thumbfilename);
         } else if ($this->hasAudio) {
             // use default audio background
             $absthumbfile = Storage::disk('local')->path(config('filemanager.thumbnail.overlays.audio').'bg.jpg');
+            $this->createPath(dirname($absthumbfile));
             copy($absthumbfile, $this->absthumbfile);
         }
 
+    }
+
+
+    private function createPath(String $path)
+    {
+        if ( ! is_dir($path)) {
+            mkdir($path,0766,true);
+        }
     }
         
     

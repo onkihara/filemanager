@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Support\Str;
 use Intervention\Image\Facades\Image;
 use Illuminate\Support\Facades\Storage;
 use App\Custom\MediaProcessor;
@@ -115,6 +116,32 @@ class File extends Model
     }
 
     /**
+     * overwrite getKey-Function
+     */
+    public function getKey()
+    {
+        return $this->UUID ?? parent::getKey();
+    }
+
+
+    /**
+     * retreive file by id (only if no uuid in db !) or uuid
+     */
+    public static function byId(int|string $id)
+    {
+        if( ! is_numeric($id)) {
+            return File::where('UUID',$id)->firstOrFail();
+        }
+
+        $file = File::findOrFail($id);
+        if ($file->UUID) {
+            abort(403);
+        }
+
+        return $file;
+    }
+
+    /**
      * Fileinstances-Relastionship
      */
     public function fileinstances()
@@ -125,8 +152,8 @@ class File extends Model
     /**
      * Adds a File to Filesystem and Database
      *
-     * @param UploadedFile $file
-     * @param booean
+     * @param UploadedFile $uploaded_file
+     * @param boolean
      */
     public function addFile(UploadedFile $uploaded_file, Request $request) : ?File
     {
@@ -149,6 +176,7 @@ class File extends Model
             $thumbfile = $this->makeThumb($namewithextension,$extension,$type);
         }
         
+        $this->UUID = Str::uuid();
         $this->Thumbname = $thumbfile;
         $this->Type = $type;
         $this->Size = $uploaded_file->getSize();
@@ -199,7 +227,7 @@ class File extends Model
         $original = basename($path);
         $oldfile = $this->getOriginalFromVirtualpath($path)->first();
         if ($request->input('to_replace',false) && $oldfile) {
-            $this->Id = $oldfile->getKey();
+            $this->ID = $oldfile->ID;
             if ( ! $oldfile->delete()) {
                 throw new MediaException('Could not replace file with virtual path '.$path);
             }

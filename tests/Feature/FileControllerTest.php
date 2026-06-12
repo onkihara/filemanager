@@ -15,7 +15,7 @@ class FileControllerTest extends TestCase
     use InitFileTests;
 
 
-    public function test_refresh_media()
+    public function test_get_icon_url()
     {
         Storage::fake('testfiles');
         $file = UploadedFile::fake()->image('testimage.jpg');
@@ -26,6 +26,65 @@ class FileControllerTest extends TestCase
         //$response->dump();die();
         $data = $response->json();
 
+        $file = \App\Models\File::byId($data['uuid']);
+        $this->assertTrue(false !== strpos($file->icon(),$data['uuid']));
+    }
+
+
+    public function test_does_not_get_media_with_id_when_uuid_exists()
+    {
+        Storage::fake('testfiles');
+        $file = UploadedFile::fake()->image('testimage.jpg');
+
+        $response = $this->json('POST', $this->url.'/request/upload', [
+            'file' => $file
+        ]);
+        //$response->dump();die();
+        $data = $response->json();
+
+        $response = $this->json('GET', $this->url.'/request/filedata/'.$data['id']);
+        $response->assertStatus(403); // unauthorized
+    }
+
+
+
+    public function test_get_media_with_uuid()
+    {
+        Storage::fake('testfiles');
+        $file = UploadedFile::fake()->image('testimage.jpg');
+
+        $response = $this->json('POST', $this->url.'/request/upload', [
+            'file' => $file
+        ]);
+        //$response->dump();die();
+        $data = $response->json();
+
+        $response = $this->json('GET', $this->url.'/request/filedata/'.$data['uuid']);
+        //$response->dump();die();
+        $data = $response->json();
+
+        // assert result
+        $this->assertEquals(1, $data['State']);
+    }
+
+
+    public function test_get_media_with_id_which_has_no_uuid()
+    {
+        Storage::fake('testfiles');
+        $file = UploadedFile::fake()->image('testimage.jpg');
+
+        $response = $this->json('POST', $this->url.'/request/upload', [
+            'file' => $file
+        ]);
+        //$response->dump();die();
+        $data = $response->json();
+
+        // clear uuid for testing
+        $upfile = \App\Models\File::byId($data['uuid']);
+        $upfile->uuid = null;
+        $upfile->save();
+
+        // get by id only
         $response = $this->json('GET', $this->url.'/request/filedata/'.$data['id']);
         //$response->dump();die();
         $data = $response->json();
@@ -58,7 +117,7 @@ class FileControllerTest extends TestCase
         $this->assertArrayHasKey('filesize', json_decode($file->Meta, true));
 
         // delete file
-        $response = $this->json('DELETE', $this->url.'/request/delete/'.$data['id'].'?ays=1');
+        $response = $this->json('DELETE', $this->url.'/request/delete/'.$data['uuid'].'?ays=1');
         $response->assertOk();
 
     }
@@ -89,7 +148,7 @@ class FileControllerTest extends TestCase
         $this->assertArrayHasKey('height', json_decode($file->Meta, true));
 
         // delete file
-        $response = $this->json('DELETE', $this->url.'/request/delete/'.$data['id'].'?ays=1');
+        $response = $this->json('DELETE', $this->url.'/request/delete/'.$data['uuid'].'?ays=1');
         $response->assertOk();
     }
 
@@ -155,7 +214,7 @@ class FileControllerTest extends TestCase
         $this->assertEquals($scope,$filedata->Scope);
 
         // delete file
-        $response = $this->json('DELETE', $this->url.'/request/delete/'.$data['id'].'?ays=1');
+        $response = $this->json('DELETE', $this->url.'/request/delete/'.$data['uuid'].'?ays=1');
         $response->assertOk();
     }
 
@@ -176,7 +235,7 @@ class FileControllerTest extends TestCase
         $this->assertEquals($scope,$filedata->Scope);
 
         // delete file
-        $response = $this->json('DELETE', $this->url.'/request/delete/'.$data['id'].'?ays=1');
+        $response = $this->json('DELETE', $this->url.'/request/delete/'.$data['uuid'].'?ays=1');
         $response->assertOk();
 
     }

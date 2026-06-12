@@ -27,7 +27,7 @@ class MediaConvertedEvent
      */
     public function __construct(MediaProcessor $mediaprocessor, bool $error = false)
     {
-        $this->file = File::find($mediaprocessor->file_id);
+        $this->file = File::byId($mediaprocessor->file_id);
         $this->mediaprocessor = $mediaprocessor;
         $this->error = $error;
     }

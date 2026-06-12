@@ -171,8 +171,8 @@ class AvatarController extends Controller
 
         return response()->json([
             'result' => 'success', 
-            'url' => route('image',['id' => $filemodel['ID']]), 
-            'id' => $filemodel['ID'],
+            'url' => route('image',['id' => $filemodel->getKey()]), 
+            'id' => $filemodel->getKey(),
             'filename' => $filemodel['Filepath'].$filemodel['Filename']
         ]);
 
@@ -204,7 +204,7 @@ class AvatarController extends Controller
         }
 
         // find file
-        $file = (new File)->findOrFail($request->id);
+        $file = (new File)->byId($request->id);
 
         // delete (with all dependencies)
         if ($file->delete()) {
@@ -214,7 +214,7 @@ class AvatarController extends Controller
 
             return response()->json([
                 'result' => 'success',
-                'id' => $file['ID'],
+                'id' => $file->getKey(),
             ]);
         }
 
