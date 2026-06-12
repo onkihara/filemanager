@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use App\Exceptions\AuthorizationException;
 use App\Custom\JWT as Token;
 
@@ -11,12 +12,8 @@ class Jwt
 {
     /**
      * Handle an incoming request and validates jwt-token
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
-     * @return mixed
      */
-    public function handle(Request $request, Closure $next)
+    public function handle(Request $request, Closure $next) : mixed
     {
         $token = Token::retreiveToken($request);
 

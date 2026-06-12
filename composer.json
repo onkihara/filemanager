@@ -5,25 +5,24 @@
     "keywords": ["framework", "laravel"],
     "license": "MIT",
     "require": {
-        "php": "^7.3|^8.0",
+        "php": "^8.3",
         "firebase/php-jwt": "^5.2",
         "guzzlehttp/guzzle": "^7.0.1",
-        "imanghafoori/laravel-video": "^2.1",
         "intervention/image": "^2.5",
-        "laravel/framework": "^8.65",
-        "laravel/sanctum": "^2.11",
-        "mcamara/laravel-localization": "^1.6",
-        "php-ffmpeg/php-ffmpeg": "^1.4"
+        "laravel/framework": "^10.0",
+        "laravel/sanctum": "^3.2",
+        "mcamara/laravel-localization": "^2.0",
+        "php-ffmpeg/php-ffmpeg": "^1.4",
+        "imanghafoori/laravel-video" : "^2.1.5"
     },
     "require-dev": {
-        "php-debugbar/php-debugbar": "*",
-        "facade/ignition": "^2.5",
+        "spatie/laravel-ignition": "^2.0",
         "laravel/tinker": "^2.5",
         "fakerphp/faker": "^1.9.1",
         "laravel/sail": "^1.0.1",
         "mockery/mockery": "^1.4.4",
-        "nunomaduro/collision": "^5.10",
-        "phpunit/phpunit": "^9.5.10"
+        "nunomaduro/collision": "^7.0",
+        "phpunit/phpunit": "^10.0"
     },
     "autoload": {
         "psr-4": {
@@ -62,6 +61,5 @@
         "preferred-install": "dist",
         "sort-packages": true
     },
-    "minimum-stability": "dev",
-    "prefer-stable": true
+    "minimum-stability": "stable"
 }

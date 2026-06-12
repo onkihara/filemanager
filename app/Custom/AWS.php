@@ -7,7 +7,7 @@ use App\Exceptions\AuthorizationException;
 class AWS
 {
 
-    public function createSignatureFromRequest(Request $request)
+    public function createSignatureFromRequest(Request $request) : string
     {
         $auth = $this->authHeader($request->header('authorization'));
         $headers = [
@@ -40,7 +40,7 @@ class AWS
 
 
 
-    private function canonicalRequest(array $headers)
+    private function canonicalRequest(array $headers) : string
     {
         $cr = strtoupper($headers['method'])."\n";
         $cr .= '/'.$headers['path']."\n";
@@ -53,7 +53,7 @@ class AWS
     }
 
 
-    private function stringToSign(array $headers, string $canonical_request)
+    private function stringToSign(array $headers, string $canonical_request) : string
     {
         $sts = "AWS4-HMAC-SHA256\n";
         $sts .= $headers['date']."\n";
@@ -64,7 +64,7 @@ class AWS
     }
 
 
-    private function sortAndEncodeQueryString(array $query)
+    private function sortAndEncodeQueryString(array $query) : string
     {
         $q = [];
         foreach ($query as $key => $value) {
@@ -75,7 +75,7 @@ class AWS
     }
 
 
-    private function canonicalHeaders(array $headers, string $signed_headers)
+    private function canonicalHeaders(array $headers, string $signed_headers) : string
     {
         $sh = explode(';',$signed_headers);
         $res = [];
@@ -89,7 +89,7 @@ class AWS
         return implode("\n",$res);
     }
 
-    private function signedHeaders(string $signed_headers)
+    private function signedHeaders(string $signed_headers) : string
     {
         $sh = collect(explode(';',$signed_headers))->map(fn($h) => strtolower($h));
         $sh = $sh->toArray();
@@ -99,7 +99,7 @@ class AWS
 
 
 
-    private function authHeader($authheader)
+    private function authHeader(string $authheader) : array
     {
         $ah = explode(',',$authheader);
         $res = [];

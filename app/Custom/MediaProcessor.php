@@ -34,7 +34,7 @@ class MediaProcessor
     public bool $testerror = false;
 
 
-    public function __construct(String $path, String $thumbpath, String $filename, String $disk = 'files', $thumbdisk = 'thumbs')
+    public function __construct(String $path, String $thumbpath, String $filename, String $disk = 'files', String $thumbdisk = 'thumbs')
     {
         ini_set('max_execution_time', config('filemanager.conversions.timeout', 30 * 60 * 60)); // in seconds
         set_time_limit(config('filemanager.conversions.timeout', 30 * 60 * 60)); // in seconds
@@ -137,7 +137,7 @@ class MediaProcessor
 
 
 
-    private function getMediaInfo()
+    private function getMediaInfo() : Array
     {
         $ffprobe = FFProbe::create();
         $info = $ffprobe->format($this->absoriginal)->all();
@@ -245,7 +245,7 @@ class MediaProcessor
     }
 
 
-    private function progress($percentage)
+    private function progress(int $percentage)
     {
         //info($percentage.'% converted for file ID '.$this->file_id);
 

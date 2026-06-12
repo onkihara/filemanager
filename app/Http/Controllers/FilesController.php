@@ -2,29 +2,30 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Gate;
-use Image;
-use Input;
-use Storage;
-use Validator;
+use Carbon\Carbon;
 use App\Models\File;
 use App\Models\Fileinstance;
-use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Collection;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Gate;
+use Intervention\Image\Facades\Image;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use App\Exceptions\FileinstanceException;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class FilesController extends Controller
 {
     /**
      * Display File Listing and Menu
-     *
-     * @param Request $request
-     * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index(Request $request) : View
     {
         // restore request params from login
-        if ($request->session()->has('request')) {
+        if ($request->session()->has('request')) { 
             foreach($request->session()->get('request') as $name => $param) {
                 $request->request->add([$name => $param]);
             }
@@ -54,12 +55,8 @@ class FilesController extends Controller
 
     /**
      * Get the Files for the user in Question
-     *
-     * @param integer $user_id (optional)
-     * @param Request $request
-     * @return File-Collection
      */
-    public function getFiles(Request $request)
+    public function getFiles(Request $request) : LengthAwarePaginator
     {
         // set auth-user
         $user_id = session('userdata')['ID'];
@@ -95,13 +92,8 @@ class FilesController extends Controller
      *          - image
      *          - thumbnail
      *          - download
-     *
-     * @param integer $id File-Id
-     * @param Request $request
-     * @param File $file
-     * @return Response
      */
-    public function getFile($id, Request $request, File $file)
+    public function getFile(int|string $id, Request $request, File $file)
     {
         // get the file entry by uuid (or id)
         $file = File::byId($id);
@@ -136,11 +128,8 @@ class FilesController extends Controller
 
     /**
      * Upload-Management for the Filemanager
-     *
-     * @param Request $request
-     * @return Response
      */
-    public function upload(Request $request)
+    public function upload(Request $request) : Response|JsonResponse
     {
         // validation
         $validator = Validator::make($request->all(), [
@@ -173,11 +162,8 @@ class FilesController extends Controller
 
     /**
      * Delete a File
-     *
-     * @param Request $request
-     * @return bool true on success
      */
-    public function delete(Request $request)
+    public function delete(Request $request) : JsonResponse
     {
         // file finden
         $file = File::byId($request->id);
@@ -201,13 +187,13 @@ class FilesController extends Controller
         return response()->json(['error' => trans('filemanager.delete.deleteerror'), 'file' => $file]);
     }
 
+
     /**
      * Gets the Filetype from Tinymce-Filetypes (image, media, file)
      *
-     * @param string $mcetype
      * @return array of filetypes (e.g. [1] for viewable, [2,4] for mediable, [255] for all)
      */
-    private function getFileType($mcetype)
+    private function getFileType(string $mcetype) : array
     {
        $typefunc = function($typename)
         {
@@ -235,7 +221,7 @@ class FilesController extends Controller
      /**
       * API: get fileinstaces for a given file
       */
-    public function getFileinstances(File $file)
+    public function getFileinstances(File $file) : Collection
     {
         // return fresh relationship
         $file->unsetRelation('fileinstances');
@@ -246,7 +232,7 @@ class FilesController extends Controller
       * API: put a fileinstance
       * Fileinstances with same Unique set and same Scope and Target will be replaced
       */
-    public function putFileinstance(Request $request)
+    public function putFileinstance(Request $request) : JsonResponse
     {
         $request->validate([
             'UserID' => 'required|numeric',
@@ -277,10 +263,11 @@ class FilesController extends Controller
         return response()->json($fileinstance,201);
     }
 
+
      /**
       * API: delete a fileinstance
       */
-    public function deleteFileinstance(Fileinstance $fileinstance)
+    public function deleteFileinstance(Fileinstance $fileinstance) : JsonResponse
     {
         if ( ! $fileinstance->delete()) {
             throw new FileinstanceException(__('Der Eintrag kann nicht gelöscht werden!'));
@@ -289,10 +276,11 @@ class FilesController extends Controller
         return response()->json(['success' => true, 'message' => 'deleted'],200);
     }
 
+
      /**
       * API: delete a fileinstance by Parameters
       */
-    public function deleteFileinstanceByParams(Request $request, Fileinstance $fileinstance)
+    public function deleteFileinstanceByParams(Request $request, Fileinstance $fileinstance) : JsonResponse
     {
         $params = ['UserID','FileID','Scope','Target'];
 
@@ -324,8 +312,8 @@ class FilesController extends Controller
     }
 
 
-    public function fileData(int|string $id)
-    {
+    public function fileData(int|string $id) : array
+    { 
         $file = File::byId($id);
         return $file->getAttributes();
     }

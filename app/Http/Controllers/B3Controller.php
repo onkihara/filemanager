@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use Image;
-use Storage;
 use App\Models\File;
-use Illuminate\Http\Request;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Http\JsonResponse;
+use Intervention\Image\Facades\Image;
+use Illuminate\Support\Facades\Storage;
 
 class B3Controller extends Controller
 {
@@ -15,10 +17,8 @@ class B3Controller extends Controller
     /**
      * Retreive File-Data
      * @see routes/b3.php
-     *
-     * @return Response
      */
-    public function retreive(Request $request, File $file)
+    public function retreive(Request $request, File $file) : Response|JsonResponse
     {
         $request->validate([
             'path' => 'required|string'
@@ -57,10 +57,8 @@ class B3Controller extends Controller
     /**
      * Retreive File-Data
      * @see routes/b3.php
-     *
-     * @return Response
      */
-    public function exists(Request $request, File $file)
+    public function exists(Request $request, File $file) : JsonResponse
     {
         $request->validate([
             'path' => 'required|string'
@@ -79,10 +77,8 @@ class B3Controller extends Controller
     /**
      * Retreive File-Data
      * @see routes/b3.php
-     *
-     * @return Response
      */
-    public function isdir(Request $request, File $file)
+    public function isdir(Request $request, File $file) : JsonResponse
     {
         $request->validate([
             'path' => 'required|string'
@@ -97,10 +93,8 @@ class B3Controller extends Controller
     /**
      * Download-Management for the Filemanager
      * @see routes/b3.php
-     *
-     * @return Response
      */
-    public function downloadUrls(Request $request, File $file)
+    public function downloadUrls(Request $request, File $file) : JsonResponse
     {
         $request->validate([
             'path' => 'required|string'
@@ -123,10 +117,8 @@ class B3Controller extends Controller
    /**
      * Upload-Management for the Filemanager
      * @see routes/b3.php
-     *
-     * @return Response
      */
-    public function upload(Request $request, File $file)
+    public function upload(Request $request, File $file) : JsonResponse
     {
         $request->validate([
             'path' => 'required|string',
@@ -173,7 +165,7 @@ class B3Controller extends Controller
 
 
 
-    private function getPayloadFromToken(Request $request)
+    private function getPayloadFromToken(Request $request) : object|null
     {
         if ($request->has('token')) {
             $token = $request->input('token');

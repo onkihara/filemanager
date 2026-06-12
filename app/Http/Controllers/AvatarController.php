@@ -2,25 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Custom\JWT;
-use Storage;
-use Validator;
 use App\Models\File;
 use App\Models\Avatar;
-use App\Models\Fileinstance;
-use Carbon\Carbon;
-//use App\Exceptions\FileinstanceException;
+use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Validator;
 
 class AvatarController extends Controller
 {
 
     /**
      * Get the avatar data
-     * @param Request $request
-     * @return \Illuminate\Http\Response
      */
-    public function getAvatarData(Request $request)
+    public function getAvatarData(Request $request) : JsonResponse
     {
         $decoded = JWT::process($request);
 
@@ -34,7 +29,7 @@ class AvatarController extends Controller
 
         // detect error
         if ($validator->fails()) {
-            return response($validator->errors(),415);
+            return response()->json($validator->errors(),415);
         }
 
         $avatar = Avatar::where('UserID',$request->userid)
@@ -60,11 +55,8 @@ class AvatarController extends Controller
 
     /**
      * create the avatar and store in profiles
-     *
-     * @param Request $request
-     * @return \Illuminate\Http\Response
      */
-    public function create(Request $request)
+    public function create(Request $request) : JsonResponse
     {
         $decoded = JWT::process($request);
 
@@ -78,7 +70,7 @@ class AvatarController extends Controller
 
         // detect error
         if ($validator->fails()) {
-            return response($validator->errors(),415);
+            return response()->json($validator->errors(),415);
         }
 
         // find or new
@@ -100,11 +92,8 @@ class AvatarController extends Controller
 
     /**
      * delete the avatardata and the stored picture
-     *
-     * @param Request $request
-     * @return \Illuminate\Http\Response
      */
-    public function deleteAvatar(Request $request)
+    public function deleteAvatar(Request $request) : JsonResponse
     {
         $decoded = JWT::process($request);
 
@@ -117,7 +106,7 @@ class AvatarController extends Controller
 
         // detect error
         if ($validator->fails()) {
-            return response($validator->errors(),415);
+            return response()->json($validator->errors(),415);
         }
 
         // find or new
@@ -135,11 +124,8 @@ class AvatarController extends Controller
 
    /**
      * upload the avatar background image
-     *
-     * @param Request $request
-     * @return \Illuminate\Http\Response
      */
-    public function upload(Request $request)
+    public function upload(Request $request) : JsonResponse
     {
 
         $decoded = JWT::process($request);
@@ -153,7 +139,7 @@ class AvatarController extends Controller
 
         // detect error
         if ($validator->fails()) {
-            return response($validator->errors()->first('file'),415);
+            return response()->json($validator->errors()->first('file'),415);
         }
 
         // get an UploadedFile-Object
@@ -161,7 +147,7 @@ class AvatarController extends Controller
 
         // check upload
         if ( ! $uploadedfile->isValid() ) {
-            return response(trans('filemanager.upload.uploaderror'),415);  
+            return response()->json(['result' => 'error','message' => 'filemanager.upload.uploaderror'],415);  
         }
 
         // move File to users folder and add to DB
@@ -182,11 +168,8 @@ class AvatarController extends Controller
 
    /**
      * delete the avatar background image
-     *
-     * @param Request $request
-     * @return \Illuminate\Http\Response
      */
-    public function delete(Request $request)
+    public function delete(Request $request) : JsonResponse
     {
 
         $decoded = JWT::process($request);
@@ -200,7 +183,7 @@ class AvatarController extends Controller
 
         // detect error
         if ($validator->fails()) {
-            return response($validator->errors(),415);
+            return response()->json($validator->errors(),415);
         }
 
         // find file

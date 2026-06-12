@@ -2,19 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App;
-use Auth;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Collection;
 use Illuminate\Http\Request;
 use App\Exceptions\OauthException;
 use GuzzleHttp\Client as Guzzleclient;
+use Illuminate\Routing\Redirector;
+use Illuminate\Http\RedirectResponse;
 
 class OauthController extends Controller
 {
     /**
      * Login with blikk
      */
-    public function login(Request $request)
+    public function login() : Redirector|RedirectResponse
     {
         return static::oauthLogin();
     }
@@ -22,7 +24,7 @@ class OauthController extends Controller
     /**
      * Register with blikk
      */
-    public function register()
+    public function register() : Redirector|RedirectResponse
     {
         return redirect(config('auth.oauth.server').'/auth/'.App::getLocale().'/register?backurl='.urlencode(url('/oauth/login')));
     }
@@ -30,7 +32,7 @@ class OauthController extends Controller
      /**
      * Login with blikk-Auth
      */
-    public static function oauthLogin()
+    public static function oauthLogin() : Redirector|RedirectResponse
     {
         $query = http_build_query([
             'client_id' => config('auth.oauth.client_id'),
@@ -44,8 +46,8 @@ class OauthController extends Controller
     /**
       * Authorization Callback
       */
-     public function oauthAuthorize(Request $request)
-     {
+    public function oauthAuthorize(Request $request) : Redirector|RedirectResponse
+    {
         // access denied or some other error
         if ($request->error) {
             throw new OauthException($request->error);
@@ -92,34 +94,35 @@ class OauthController extends Controller
             'tokentype' => $result['token_type'],
             'userdata' => $userdata
         ]);
-
+ 
         // redirect
         return redirect()->intended(route('list'));
-     }
+    }
+    
 
-     /**
-      * Get the stored access-token
-      */
-     public function getStoredAccessToken()
-     {
-        if ( ! session()->has('tokentype') || ! session()->has('accesstoken')) {
-          return null;
-        }
-        return ['tokentype' => session('tokentype'), 'accesstoken' => session('accesstoken')];
-     }
+    /**
+     * Get the stored access-token
+    */
+    public function getStoredAccessToken() : array|null
+    {
+    if ( ! session()->has('tokentype') || ! session()->has('accesstoken')) {
+        return null;
+    }
+    return ['tokentype' => session('tokentype'), 'accesstoken' => session('accesstoken')];
+    }
 
-     /**
-      * Logout
-      */
-     public function logout()
-     {
+    /**
+    * Logout
+    */
+    public function logout() : Redirector|RedirectResponse
+    {
 
-        // deactivate session auth marker
-        session()->flush();
+    // deactivate session auth marker
+    session()->flush();
 
-        //blikk-logout
-        return redirect(config('auth.oauth.server').'/auth/'.App::getLocale().'/logout?backurl='.urlencode(url('/')));
-     }
+    //blikk-logout
+    return redirect(config('auth.oauth.server').'/auth/'.App::getLocale().'/logout?backurl='.urlencode(url('/')));
+    }
 
 
 }

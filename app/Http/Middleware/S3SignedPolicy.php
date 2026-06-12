@@ -15,12 +15,8 @@ class S3SignedPolicy
 
     /**
      * Handle an incoming request and validates s3 policy signature
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
-     * @return mixed
      */
-    public function handle(Request $request, Closure $next)
+    public function handle(Request $request, Closure $next) : mixed
     {
         if ($this->isDirectAccess($request)) {
 
@@ -42,7 +38,7 @@ class S3SignedPolicy
     }
 
 
-    private function isDirectAccess(Request $request)
+    private function isDirectAccess(Request $request) : bool
     {
         if ($request->method() != 'GET') {
             return false;
@@ -78,7 +74,7 @@ class S3SignedPolicy
 
 
 
-    private function signV4Policy($policy, $encodedPolicy)
+    private function signV4Policy(array $policy, string $encodedPolicy) : string
     {
         foreach ($policy['conditions'] as $condition) {
             if (isset($condition['x-amz-credential'])) {
@@ -98,7 +94,7 @@ class S3SignedPolicy
     }
 
 
-    private function authHeader($authheader)
+    private function authHeader(string $authheader) : array
     {
         $ah = explode(',',$authheader);
         $res = [];

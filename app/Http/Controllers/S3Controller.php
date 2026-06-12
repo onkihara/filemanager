@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use Image;
-use Storage;
-use Illuminate\Http\Request;
 use Carbon\Carbon;
 use App\Models\File;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Http\JsonResponse;
+use Intervention\Image\Facades\Image;
+use Illuminate\Support\Facades\Storage;
 
 class S3Controller extends B3Controller
 {
 
-    public function process(Request $request, string $key='')
+    public function process(Request $request, string $key='') : mixed
     {
         
         // ob_start();
@@ -46,11 +48,8 @@ class S3Controller extends B3Controller
 
     /**
      * Upload-Management for the Filemanager
-     *
-     * @param Request $request
-     * @return Response
      */
-    public function upload(Request $request, File $file)
+    public function upload(Request $request, File $file) : JsonResponse
     {
         //info($request->all());info($request->header());
         $request->validate([
@@ -94,7 +93,7 @@ class S3Controller extends B3Controller
      *  
      *             
      */
-    protected function direct(Request $request, string $key)
+    protected function direct(Request $request, string $key) : mixed
     {
         // get modifier
         $key_parts = explode('::',$key);
@@ -139,7 +138,7 @@ class S3Controller extends B3Controller
     /**
      * Download via download access
      */
-    protected function download(Request $request, string $key)
+    protected function download(Request $request, string $key) : mixed
     {
         $file = (new File)->getOriginalFromVirtualpath($key)->first();
 
@@ -157,7 +156,7 @@ class S3Controller extends B3Controller
      * @param Request $request
      * @return Response
      */
-    public function delete(Request $request, $key)
+    public function delete(Request $request, string $key) : Response
     {
         $files = (new File)->getOriginalFromVirtualpath($key);
         foreach ($files as $file) {
@@ -169,7 +168,7 @@ class S3Controller extends B3Controller
 
 
 
-    private function listObjectsV2(Request $request)
+    private function listObjectsV2(Request $request) : array|Response
     {
         $fm = new File;
 
@@ -237,7 +236,7 @@ class S3Controller extends B3Controller
 
 
 
-    private function headObject(Request $request, string $key)
+    private function headObject(Request $request, string $key) : Response
     {
 
         $file = (new File)->getOriginalFromVirtualpath($key)->first();

@@ -80,6 +80,7 @@ class B3ControllerTest extends TestCase
         $pathexists = 'virt1/virt2/Patrick Süßkind.jpg';
         $params = http_build_query(['path' => urlencode($pathexists)]);
         $response = $this->get($this->url.'/api/b3/v1/retreive'.'?'.$params);
+        //$response->dump();
         $response->assertStatus(200);
         $this->assertEquals('image/jpeg',$response->headers->get('content-type'));
 

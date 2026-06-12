@@ -1,6 +1,7 @@
 <?php
 namespace App\Custom;
 
+use Illuminate\Http\Request;
 use Firebase\JWT\JWT as FirebaseJWT;
 
 class JWT
@@ -9,11 +10,8 @@ class JWT
     
     /**
      * Returns Token-String from Header or Query-Params or null if none found
-     *
-     * @param ServerRequest  $request PSR-7 request
-     * @return string|null
      */
-    static public function retreiveToken($request)
+    static public function retreiveToken(Request $request) : string|null
     {
         // Bearer-Token in Header?
         $token = @$request->header('Authorization');
@@ -37,11 +35,8 @@ class JWT
 
     /**
      * Decodes the token
-     *
-     * @param string $token
-     * @return 
      */
-    static public function decode($token)
+    static public function decode(string $token) : object
     {
         FirebaseJWT::$leeway = config('auth.jwt_leeway');
         return FirebaseJWT::decode($token,config('auth.api.v1.secret'),[config('auth.api.v1.algo')]);
@@ -52,11 +47,8 @@ class JWT
 
     /**
      * Retreives and decodes the token
-     *
-     * @param ServerRequest  $request PSR-7 request
-     * @return 
      */
-    static public function process($request)
+    static public function process(Request $request) : object
     {
         $token = static::retreiveToken($request);
         return static::decode($token);

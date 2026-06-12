@@ -2,18 +2,15 @@
 
 namespace App\Exceptions;
 
-use View;
 use Illuminate\Http\Request;
+use \Illuminate\Http\JsonResponse;
 
 class MediaException extends \Exception {
 
 	/**
 	 * Render the Exception
-	 *
-	 * @param Requesst $request
-	 * @return Response
 	 */
-	 public function render($request)
+	 public function render(Request $request) : JsonResponse
 	 {
 		// api-request
         return response()->json(['error'=> $this->getMessage()], 422);

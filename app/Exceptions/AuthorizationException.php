@@ -2,20 +2,18 @@
 
 namespace App\Exceptions;
 
-use View;
-use Illuminate\Http\Request;
+use \Illuminate\Http\Request;
+use \Illuminate\Http\JsonResponse;
 
 class AuthorizationException extends \Exception {
 
 	/**
-	 * Render the Exception
+	 * Render the exception as a JSON response.
 	 *
-	 * @param Requesst $request
-	 * @return Response
+	 * @param mixed $request
 	 */
-	 public function render($message)
-	 {
-		// api-request
-        return response()->json(['error'=> $message], 422);
-	 }
+	public function render(Request $request) : JsonResponse
+	{
+		return response()->json(['error' => $this->getMessage()], 422);
+	}
 }

@@ -3,16 +3,19 @@
 namespace App\Models;
 
 use Illuminate\Support\Str;
-use Intervention\Image\Facades\Image;
-use Illuminate\Support\Facades\Storage;
-use App\Custom\MediaProcessor;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Collection;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\File as Httpfile;
+use Illuminate\Http\Response;
+use App\Custom\MediaProcessor;
 use Iman\Streamer\VideoStreamer;
+use Illuminate\Http\UploadedFile;
 use App\Exceptions\MediaException;
+use Illuminate\Support\Collection;
+use Intervention\Image\Facades\Image;
+use Illuminate\Http\File as Httpfile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class File extends Model
 {
@@ -39,42 +42,42 @@ class File extends Model
     /**
      * Path to (raw) files
      */
-    public $fpath = '';
-    public $absfpath = '';
+    public string $fpath = '';
+    public string $absfpath = '';
 
     /**
      * Path to thumbnails
      */
-    public $tpath = '';
-    public $abstpath = '';
+    public string $tpath = '';
+    public string $abstpath = '';
 
     /**
      * File-type by extension
      * 'viewable' => [ ... ]
      */
-    protected $contenttypes = [];
+    protected array $contenttypes = [];
 
    /**
      * File-types by number
      * 1 => 'viewable'
      */
-    protected $filetypes = [];
+    protected array $filetypes = [];
 
     /**
      * Unknown type number
      */
-    protected $unknowntype;
+    protected int $unknowntype;
 
     /**
      * The Iconpath and Iconurl
      */
-    public $iconurl;
-    public $iconpath;
+    public string $iconurl;
+    public string $iconpath;
 
     /**
      * The MediaProcessor-Instance
      */
-    public $mediaprocessor;
+    public Mediaprocessor $mediaprocessor;
 
 
     /**
@@ -118,7 +121,7 @@ class File extends Model
     /**
      * overwrite getKey-Function
      */
-    public function getKey()
+    public function getKey() : mixed
     {
         return $this->UUID ?? parent::getKey();
     }
@@ -127,7 +130,7 @@ class File extends Model
     /**
      * retreive file by id (only if no uuid in db !) or uuid
      */
-    public static function byId(int|string $id)
+    public static function byId(int|string $id) : File
     {
         if( ! is_numeric($id)) {
             return File::where('UUID',$id)->firstOrFail();
@@ -144,16 +147,13 @@ class File extends Model
     /**
      * Fileinstances-Relastionship
      */
-    public function fileinstances()
+    public function fileinstances() : HasMany
     {
         return $this->hasMany(Fileinstance::class,'FileID');
     }
 
     /**
      * Adds a File to Filesystem and Database
-     *
-     * @param UploadedFile $uploaded_file
-     * @param boolean
      */
     public function addFile(UploadedFile $uploaded_file, Request $request) : ?File
     {
@@ -381,26 +381,21 @@ class File extends Model
 
     /**
      * Get the path to the thumbfile
-     *
-     * @param string $thumbfilepath
-     * @return string Full path to the thumbs
      */
-    private function getThumbfilePath($thumbfilepath)
+    private function getThumbfilePath(string $thumbfilepath) : string
     {
         return config('filesystems.disks.local.root').'/'.$thumbfilepath;
     }
 
     /**
      * Checks if file is "thumbable"
-     *
-     * @param string $extension
-     * @return boolean
      */
-    private function isThumbable($extension)
+    private function isThumbable(string $extension) : bool
     {
         // thumbable extensions
+        $thumbables = [];
         foreach (explode(',',config('filemanager.thumbnail.thumbables')) as $ext) {
-            $thumbables[] = strtolower(trim($ext));
+            $thumbables[] = strtolower(trim($ext)); 
         }
         return in_array($extension, $thumbables);
     }
@@ -408,11 +403,8 @@ class File extends Model
     /**
      * Gets an Icon for the file, if exists a thumbnail, the thumbnail-accessor-function
      * will be returned (File-Object needs to be filled)
-     *
-     * @param void
-     * @return string Icon-url
      */
-    public function icon()
+    public function icon() : string
     {
         // thumbnail
         if ($this->Thumbname) {
@@ -431,11 +423,8 @@ class File extends Model
 
     /**
      * Get the url to retrieve the file
-     *
-     * @param 
-     * @return string
      */
-    public function fileurl()
+    public function fileurl() : string
     {
         // viewable?
         if ($this->isViewable()) {
@@ -453,22 +442,16 @@ class File extends Model
 
    /**
      * Get the download-url to retrieve the file
-     *
-     * @param 
-     * @return string
      */
-    public function downurl()
+    public function downurl() : string
     {
         return url('download').'/'.$this->getKey();
     }
 
    /**
      * Get the url to delete the file
-     *
-     * @param 
-     * @return string
      */
-    public function deleteurl()
+    public function deleteurl() : string
     {
         // default
         return url('request/delete').'/'.$this->getKey();
@@ -476,92 +459,72 @@ class File extends Model
 
    /**
      * Refresh Media thumbnail
-     *
-     * @param 
-     * @return string
      */
-    public function fileDataUrl()
+    public function fileDataUrl() : string
     {
         return url('request/filedata').'/'.$this->getKey();
     }
 
     /**
      * is viewable (viewable image in browsers)
-     *
-     * @return bool
      */
-    public function isViewable()
+    public function isViewable() : bool
     {
         return in_array($this->getAttribute('Extension'), $this->contenttypes['viewable']);
     }
 
     /**
      * is mediable (playable video/audio in browsers)
-     *
-     * @return bool
      */
-    public function isMediable()
+    public function isMediable() : bool
     {
         return in_array($this->getAttribute('Extension'), array_merge($this->contenttypes['audible'], $this->contenttypes['videable']));
     }
 
     /**
      * get the path to the actual loaded file
-     *
-     * @return string
      */
-    public function getFilepath()
+    public function getFilepath() : string
     {
         return $this->getAttribute('Filepath').$this->getAttribute('Filename');
     }
 
     /**
      * get the path to the actual loaded file
-     *
-     * @return string
      */
-    public function getVirtualpath()
+    public function getVirtualpath() : string
     {
         return $this->getAttribute('Virtualpath').$this->getAttribute('Original');
     }
 
     /**
      * get the path to the actual loaded file
-     *
-     * @return string
      */
-    public function getFiledisk()
+    public function getFiledisk() : string
     {
         return $this->getAttribute('Filedisk');
     }
 
     /**
      * get the thumbpath to the actual loaded file
-     *
-     * @return string
      */
-    public function getThumbpath()
+    public function getThumbpath() : string
     {
         return $this->getAttribute('Thumbpath').$this->getAttribute('Thumbname');
     }
 
     /**
      * get the path to the actual loaded file
-     *
-     * @return string
      */
-    public function getThumbdisk()
+    public function getThumbdisk() : string
     {
         return $this->getAttribute('Thumbdisk');
     }
 
     /**
      * Delete File(s) and entry
-     *
-     * @param void
-     * @return boolean 
      */
-    public function delete()
+    public function delete() : bool
     {
         // delete db-entry
         if ( ! parent::delete()) {
@@ -588,11 +551,9 @@ class File extends Model
 
     /**
      * Gibt die Type-Nummer eines Types zurück
-     *
-     * @param string $typename ('viewable', ...)
      * @return integer
      */
-    static public function getType($typename)
+    static public function getType(string $typename) : int
     {
         foreach (config('filemanager.filetypes') as $type => $typeset) {
             if (key($typeset) == $typename) {
@@ -614,10 +575,9 @@ class File extends Model
     }
 
     /** 
-     * @param $path Virtual path + originalfilename
-     * @return Collection fo DB-File-entries
-     * */
-    public function getOriginalFromVirtualpath($path)
+     * Get File by virtualpaht and original-filename
+     */
+    public function getOriginalFromVirtualpath(string $path) : Collection
     {
         $virtualpath = dirname($path).'/';
         $original = basename($path);
@@ -636,7 +596,7 @@ class File extends Model
      * Stream Media: Model must be retrieved
      * @return Response-Stream
      */
-    public function streamMedia()
+    public function streamMedia() : StreamedResponse
     {
         $fs = Storage::disk($this->getFiledisk())->getDriver();
         $stream = $fs->readStream($this->getFilepath());
@@ -653,8 +613,7 @@ class File extends Model
                 'Content-Type' => $this->getAttribute('MimeType'),
                 'Content-Length' => $this->getAttribute('Size'),
                 'Expires' => '-1',
-                'Cache-Control' => "no-store, no-cache, must-revalidate",
-                'Cache-Control' => "post-check=0, pre-check=0"
+                'Cache-Control' => "no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
             ]);
 
         // alternative Method:
@@ -679,7 +638,7 @@ class File extends Model
      * Download-File: Model must be retrieved
      * @return Response-Stream
      */
-    public function download()
+    public function download() : StreamedResponse
     {
         $fs = Storage::disk($this->getFiledisk())->getDriver();
         $stream = $fs->readStream($this->getFilepath());
@@ -702,12 +661,8 @@ class File extends Model
 
     /**
      * doing the garbage-collection
-     *
-     * @param string $dirname
-     * @param integer $gc-time in minutes
-     * @return integer
      */
-    static public function gc($dirname,$disk='local',$gctime=200,$filenamepart='')
+    static public function gc(string $dirname, string $disk='local', int $gctime=200, string $filenamepart='')
     {
         $files = Storage::disk($disk)->files($dirname);
 
@@ -727,7 +682,8 @@ class File extends Model
     }
 
 
-    private function setMeta() {
+    private function setMeta() : string
+    {
         $meta = ['filesize' => $this->Size];
         // meta for viewables
         if ($this->isViewable()) {
@@ -742,7 +698,8 @@ class File extends Model
     }
 
 
-    public function getMeta($metaname) { 
+    public function getMeta(string $metaname) : string|null
+    { 
         // workaround for old Files
         if ( ! $this->Meta) {
             $this->Meta = $this->setMeta();

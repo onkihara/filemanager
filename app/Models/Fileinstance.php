@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Fileinstance extends Model
 {
@@ -24,7 +25,7 @@ class Fileinstance extends Model
     /**
      * File relationship
      */
-    public function file()
+    public function file() : BelongsTo
     {
     	return $this->belongsTo(File::class,'ID','File_ID');
     }

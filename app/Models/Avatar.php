@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
-use Storage;
+use GDImage;
 use App\Models\File;
+use Illuminate\Support\Facades\DB;
 use App\Exceptions\AvatarException;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Avatar extends Model
 {
@@ -36,14 +38,9 @@ class Avatar extends Model
 
     /**
      * Creating an Avatar-Image
-     *
-     * @param array $avdata
-     * @param integer $userid
-     * @param string $type (avatar|team)
-     * @return string path to avatar-image
      */
-     public function createAvatar($avdata, $userid, $auth_token, $type = 'avatar')
-     {
+    public function createAvatar(array $avdata, int $userid, ?array $auth_token, string $type = 'avatar') : string
+    {
         // shortcuts
         $w = $avdata['width'];
         $h = $avdata['height'];
@@ -121,7 +118,7 @@ class Avatar extends Model
                 static::mkDirs(dirname($profilepath));
             }
             imagepng($image, $profilepath);
-            \DB::table('users')->where('ID',$userid)->update(['UserIcon' => '/auth/profiles/'.$userid.'.png']);
+            DB::table('users')->where('ID',$userid)->update(['UserIcon' => '/auth/profiles/'.$userid.'.png']);
             
         } else {
             
@@ -131,14 +128,13 @@ class Avatar extends Model
         }
 
         return config('avatar.targeturl.'.$type).$userid.'.png';
-
-     }
+    }
 
 
     /**
      * Delete Avatar-Image
      */
-    public function deleteProfile($userid,$auth_token,$type = 'avatar')
+    public function deleteProfile(int $userid, array $auth_token, string $type = 'avatar')
     {
         if (config('app.env') == 'testing') {
             
@@ -180,14 +176,14 @@ class Avatar extends Model
     /**
      * Saving the generated profile-image
      */
-    public function saveProfile($token, $image, $userid, $type = 'avatar')
+    public function saveProfile(array $token, GdImage $image, int $userid, string $type = 'avatar')
     {
         $profilepath = storage_path(config('avatar.profilepath')).$userid.'.png';
     
         imagepng($image, $profilepath);
 
         // testing workaround
-         if (empty($auth_token) || !isset($auth_token['tokentype']) || !isset($auth_token['accesstoken'])) {
+        if (empty($token) || !isset($token['tokentype']) || !isset($token['accesstoken'])) {
             return;
         }
 
@@ -218,10 +214,8 @@ class Avatar extends Model
 
     /**
     * Create an gd-image from the extension
-    * 
-    * @param string $filepath
     */
-    private function createByExtension($filepath)
+    private function createByExtension(string $filepath) : GDImage
     {
         $extension = pathinfo($filepath)['extension'];
         switch ($extension) {
@@ -243,12 +237,8 @@ class Avatar extends Model
 
     /**
     * Die Funktion erzeugt eine Verzeichnishierarchie
-    *
-    * @param string $dir Verzeichnispfad
-    * @return bool true on success
-    * @todo Exception-Handling
     */
-    static function mkDirs($dir)
+    static function mkDirs(string $dir) : bool
     {
         $dir = preg_replace('/\\\\/','/',$dir);
         $dirs = explode('/',$dir);
