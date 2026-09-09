@@ -109,9 +109,18 @@ class FilesController extends Controller
 
         // image
         if ($request->is('*image*')) {
-            return Image::make(
-                Storage::disk($file->getFiledisk())->get($file->getFilepath())
-            )->response();
+            try {
+                $resp = Image::make(
+                    Storage::disk($file->getFiledisk())->get($file->getFilepath())
+                )->response();
+            } catch (\Exception $e) {
+                $resp = response()->file($file->absfpath.$file->Filename,[
+                    'Content-Type' => $file->MimeType,
+                    'Content-Disposition' => 'inline; filename="'.$file->Original.'"'
+                ]);
+            } finally {
+                return $resp;
+            }
         }
 
         // media (mit "streaming")
@@ -183,7 +192,7 @@ class FilesController extends Controller
             return response()->json(['success' => trans('filemanager.delete.deletesuccess'), 'file' => $file, 'reload' => true]);
         }
 
-        // error redirect
+        // error
         return response()->json(['error' => trans('filemanager.delete.deleteerror'), 'file' => $file]);
     }
 
@@ -205,7 +214,7 @@ class FilesController extends Controller
         };
 
         if ($mcetype == 'image') {
-            return [$typefunc('viewable')];
+            return [$typefunc('viewable'), $typefunc('convertible')];
         }
 
         if ($mcetype == 'media') {
@@ -236,9 +245,12 @@ class FilesController extends Controller
     {
         $request->validate([
             'UserID' => 'required|numeric',
-            'FileID' => 'required|numeric',
+            'FileID' => 'required',
             'Scope' => 'required|string'
         ]);
+
+        // get real file id if uuid given
+        $file = File::byId($request->input('FileID'));
 
         // testing uniqness in Scope and Target
         if ( $request->input('Unique') == 1) {
@@ -252,7 +264,7 @@ class FilesController extends Controller
 
         $fileinstance->fill([
             'UserID' => $request->input('UserID'),
-            'FileID' => $request->input('FileID'),
+            'FileID' => $file->ID,
             'Unique' => $request->input('Unique') ?? 0,
             'Scope' => $request->input('Scope'),
             'Target' => $request->input('Target') ?? '',
@@ -282,11 +294,17 @@ class FilesController extends Controller
       */
     public function deleteFileinstanceByParams(Request $request, Fileinstance $fileinstance) : JsonResponse
     {
+        $input = $request->all();
         $params = ['UserID','FileID','Scope','Target'];
+
+        // check for uuid
+        if ( ! empty($input['FileID']) && $file = File::byId($input['FileID'])) {
+            $input['FileID'] = $file->ID;
+        }
 
         $hasParams = false;
         foreach($params as $param) {
-            if (! empty($request->input($param))) {
+            if (! empty($input[$param])) {
                 $hasParams = true;
                 break;
             }
@@ -297,8 +315,8 @@ class FilesController extends Controller
         }
 
         foreach($params as $param) {
-            if ($request->has($param) && ! empty($request->input($param))) {
-                $fileinstance = $fileinstance->where($param,$request->input($param));
+            if ($request->has($param) && ! empty($input[$param])) {
+                $fileinstance = $fileinstance->where($param,$input[$param]);
             }
         }    
 

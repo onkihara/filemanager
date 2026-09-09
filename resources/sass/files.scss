@@ -16,6 +16,18 @@ body {
 	&.vue-dropzone {
 		border:0;
 	}
+
+	.dz-preview {
+
+		.dz-image {
+			
+			img {
+				max-width:150px;
+				max-height:112px;
+			}
+		}
+
+	}
 }
 
 /* menu */

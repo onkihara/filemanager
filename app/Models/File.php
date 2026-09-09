@@ -158,12 +158,15 @@ class File extends Model
     public function addFile(UploadedFile $uploaded_file, Request $request) : ?File
     {
         [$namewithextension, $extension] = $this->fillData($uploaded_file, $request);
+        $type = $this->determineType($extension);
 
         // move file to user-file-system divided by years/month
         $this->saveRaw($uploaded_file,$namewithextension);
         
-        // determine type
-        $type = $this->determineType($extension);
+        // convertible filetypes (heic etc.) will be converted to jpg
+        if (in_array($extension,$this->contenttypes['convertible'])) {
+            [$namewithextension, $extension] = $this->convertImage();
+        }
 
         if ($this->isMediaType($type)) {
             // create MediaProcessor-Instance for mediable files
@@ -175,7 +178,7 @@ class File extends Model
         if (config('filemanager.thumbnail.on')) {
             $thumbfile = $this->makeThumb($namewithextension,$extension,$type);
         }
-        
+
         $this->UUID = Str::uuid();
         $this->Thumbname = $thumbfile;
         $this->Type = $type;
@@ -216,6 +219,29 @@ class File extends Model
         } 
                     
         return $this;
+    }
+
+
+    private function convertImage() : Array
+    {
+        $name = pathinfo($this->Filename, PATHINFO_FILENAME);
+        $extension = config('filemanager.conversions.image.extension');
+        $namewithextension = $name.'.'.$extension;
+
+        // convert image to jpg
+        $image = Image::make(Storage::disk('files')->get($this->fpath.$this->Filename));
+        $image->save(Storage::disk('files')->path($this->fpath.$namewithextension), 90, config('filemanager.conversions.image.extension'));
+
+        // delete original file
+        Storage::disk('files')->delete($this->fpath.$this->Filename);
+
+        // fill model with new values
+        $this->Filename = $namewithextension;
+        $this->Extension = $extension;
+        $this->Size = Storage::disk('files')->size($this->fpath.$namewithextension);
+        $this->MimeType = config('filemanager.conversions.image.mime_type');
+
+        return [$namewithextension, $extension];
     }
 
 
@@ -300,7 +326,6 @@ class File extends Model
      */
     public function makeThumb(string $filename, string $extension, int $type) : string
     {
-
         // check if file exists
         if ( ! Storage::disk('files')->exists($this->fpath.$filename)) {
             return '';
@@ -370,6 +395,7 @@ class File extends Model
 
         // move to thumbpath
         if (Storage::disk('local')->exists($temppath.'/'.$thumbfilename)) {
+            //info($thumbfilename.' exists in tempdir, moving to thumbs');
             Storage::disk('thumbs')->putFileAs($this->tpath,new Httpfile($thumbfilepath),$thumbfilename);
             Storage::disk('local')->delete($temppath.'/'.$thumbfilename);
         }
@@ -393,10 +419,7 @@ class File extends Model
     private function isThumbable(string $extension) : bool
     {
         // thumbable extensions
-        $thumbables = [];
-        foreach (explode(',',config('filemanager.thumbnail.thumbables')) as $ext) {
-            $thumbables[] = strtolower(trim($ext)); 
-        }
+        $thumbables = array_merge($this->contenttypes['viewable'], $this->contenttypes['convertible']);
         return in_array($extension, $thumbables);
     }
 
@@ -470,7 +493,7 @@ class File extends Model
      */
     public function isViewable() : bool
     {
-        return in_array($this->getAttribute('Extension'), $this->contenttypes['viewable']);
+        return in_array($this->getAttribute('Extension'), array_merge($this->contenttypes['viewable'], $this->contenttypes['convertible']));
     }
 
     /**
@@ -693,6 +716,17 @@ class File extends Model
             }
             $meta['width'] = $size[0] ?? 0;
             $meta['height'] = $size[1] ?? 0;
+
+            // try with Intervention-Image if getimagesize fails
+            if ($meta['width'] == 0 || $meta['height'] == 0) {
+                try {
+                    $image = Image::make($filename);
+                    $meta['width'] = $image->width();
+                    $meta['height'] = $image->height();
+                } catch (\Exception $e) {
+                    info($e->getMessage()); 
+                }
+            }
         } 
         return json_encode($meta);
     }

@@ -95,6 +95,7 @@ class AvatarApiTest extends TestCase
             'avdata' => $avdata
         ]);
 
+        //$response->dump();
         $response->assertStatus(200);
         $resp = json_decode($response->getContent(),true);
 

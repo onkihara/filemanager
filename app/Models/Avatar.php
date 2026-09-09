@@ -70,7 +70,7 @@ class Avatar extends Model
             $face = storage_path(config('avatar.templatepath.'.$type).'face_'.$teint.'_'.$face.'.png');
         } else {
             // image verwendet
-            $file = File::find($fileid);
+            $file = File::byId($fileid);
             $face = config('filesystems.disks.files.root').'/'.$file->getFilepath();
         }
 
@@ -134,7 +134,7 @@ class Avatar extends Model
     /**
      * Delete Avatar-Image
      */
-    public function deleteProfile(int $userid, array $auth_token, string $type = 'avatar')
+    public function deleteProfile(int $userid, ?array $auth_token, string $type = 'avatar')
     {
         if (config('app.env') == 'testing') {
             
@@ -176,7 +176,7 @@ class Avatar extends Model
     /**
      * Saving the generated profile-image
      */
-    public function saveProfile(array $token, GdImage $image, int $userid, string $type = 'avatar')
+    public function saveProfile(?array $token, GdImage $image, int $userid, string $type = 'avatar')
     {
         $profilepath = storage_path(config('avatar.profilepath')).$userid.'.png';
     

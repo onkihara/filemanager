@@ -28,6 +28,10 @@ class FileControllerTest extends TestCase
 
         $file = \App\Models\File::byId($data['uuid']);
         $this->assertTrue(false !== strpos($file->icon(),$data['uuid']));
+
+        // delete file
+        $response = $this->json('DELETE', $this->url.'/request/delete/'.$data['uuid'].'?ays=1');
+        $response->assertOk();
     }
 
 
@@ -44,6 +48,10 @@ class FileControllerTest extends TestCase
 
         $response = $this->json('GET', $this->url.'/request/filedata/'.$data['id']);
         $response->assertStatus(403); // unauthorized
+
+        // delete file
+        $response = $this->json('DELETE', $this->url.'/request/delete/'.$data['uuid'].'?ays=1');
+        $response->assertOk();
     }
 
 
@@ -58,6 +66,7 @@ class FileControllerTest extends TestCase
         ]);
         //$response->dump();die();
         $data = $response->json();
+        $uuid = $data['uuid'];
 
         $response = $this->json('GET', $this->url.'/request/filedata/'.$data['uuid']);
         //$response->dump();die();
@@ -65,6 +74,10 @@ class FileControllerTest extends TestCase
 
         // assert result
         $this->assertEquals(1, $data['State']);
+
+        // delete file
+        $response = $this->json('DELETE', $this->url.'/request/delete/'.$uuid.'?ays=1');
+        $response->assertOk();
     }
 
 
@@ -91,13 +104,17 @@ class FileControllerTest extends TestCase
 
         // assert result
         $this->assertEquals(1, $data['State']);
+
+        // delete file
+        $response = $this->json('DELETE', $this->url.'/request/delete/'.$upfile->ID.'?ays=1');
+        $response->assertOk();
     }
 
 
     public function test_audio_upload()
     {
         $scope = 'groups.153.profile';
-        $path = storage_path('app/sleep.wav');
+        $path = storage_path('app/test/sleep.wav');
         $uploadedfile = new UploadedFile($path, 'sleep.wav', 'video/mp4', null, true);
 
         $response = $this->json('POST', $this->url.'/request/upload', [
@@ -127,7 +144,7 @@ class FileControllerTest extends TestCase
     public function test_video_upload()
     {
         $scope = 'groups.153.profile';
-        $path = storage_path('app/wildlife.mp4');
+        $path = storage_path('app/test/wildlife.mp4');
         $uploadedfile = new UploadedFile($path, 'wildlife.mp4', 'video/mp4', null, true);
 
         $response = $this->json('POST', $this->url.'/request/upload', [
@@ -148,6 +165,68 @@ class FileControllerTest extends TestCase
         $this->assertArrayHasKey('height', json_decode($file->Meta, true));
 
         // delete file
+        $response = $this->json('DELETE', $this->url.'/request/delete/'.$data['uuid'].'?ays=1');
+        $response->assertOk();
+    }
+
+
+    public function test_heic_upload()
+    {
+        $path = storage_path('app/test/testimage.heic');
+        $uploadedfile = $uploadedfile = new UploadedFile($path, 'testimage.heic', 'image/heic', null, true);
+
+        $response = $this->json('POST', $this->url.'/request/upload', [
+            'file' => $uploadedfile
+        ]);
+        $response->assertOk();
+
+        $data = $response->json();
+
+        $file = (new \App\Models\File)->find($data['id']);
+
+        $this->assertEquals('testimage.heic', $file->Original);
+        $this->assertEquals(config('filemanager.conversions.image.extension'), $file->Extension);
+        $this->assertEquals(config('filemanager.conversions.image.mime_type'), $file->MimeType);
+        $this->assertStringEndsWith('.'.config('filemanager.conversions.image.extension'), $file->Filename);
+
+        // test existing thumbnail for heic
+        $this->assertFileExists($file->abstpath.$file->Thumbname);
+
+        // test none-existing orignial heic file (converted to jpg)
+        $this->assertFileDoesNotExist($file->absfpath.'testimage.heic');
+
+        $response = $this->json('DELETE', $this->url.'/request/delete/'.$data['uuid'].'?ays=1');
+        $response->assertOk();
+    }
+
+    
+
+
+    public function test_svg_upload()
+    {
+        $path = storage_path('app/test/testimage.svg');
+        $uploadedfile = $uploadedfile = new UploadedFile($path, 'testimage.svg', 'image/svg+xml', null, true);
+
+        $response = $this->json('POST', $this->url.'/request/upload', [
+            'file' => $uploadedfile
+        ]);
+        $response->assertOk();
+
+        $data = $response->json();
+
+        $file = (new \App\Models\File)->find($data['id']);
+
+        $this->assertEquals('testimage.svg', $file->Original);
+        $this->assertEquals('svg', $file->Extension);
+        $this->assertEquals('image/svg+xml', $file->MimeType);
+        $this->assertStringEndsWith('.'.'svg', $file->Filename);
+
+        // test existing thumbnail for svg
+        $this->assertFileExists($file->abstpath.$file->Thumbname);
+
+        // test none-existing orignial svg
+        $this->assertFileDoesNotExist($file->absfpath.'testimage.svg');
+
         $response = $this->json('DELETE', $this->url.'/request/delete/'.$data['uuid'].'?ays=1');
         $response->assertOk();
     }

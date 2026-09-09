@@ -27,7 +27,6 @@ return [
         'prefix'    =>  'tn_',
         'width'     =>  150,
         'height'    =>  112,
-        'thumbables' => 'jpg,jpeg,png,gif',
         'icons'     => 'ico',
         'frame_seconds' => 3, // for video thumbnails
         'overlays' => [
@@ -42,18 +41,23 @@ return [
      * File-Types
      */
     'filetypes' => [
-        1 => ['viewable'        => 'jpg,jpeg,gif,png,svg,webp'],
+        1 => ['viewable'        => 'jpg,jpeg,gif,png,webp,svg'],
         2 => ['audible'         => 'mp3,ogg,flac,aac,ac3,aiff,m4a,wav,wma,opus'],
         4 => ['videable'        => 'mp4,ogv,webm,mov,avi,mpg,mpeg,flv,wmv,3gp'],
         8 => ['documentable'    => 'doc,docx,odt,xls,xlsx,accdb,ade,adp,ai,bmp,css,csv'
                                    .'html,log,mdb,odb,odf,odg,odp,ods,otp,otg,ots,ott,pdf,ppt,pptx,psd,rtf,'
                                    .'sql,tiff,txt,xhtml,xml'],
         16 => ['zipable'        => 'zip,rar,tar,7z,gz,dmg,iso'],
+        32 => ['convertible'    => 'bmp,tiff,heic,heif'],
         128 => ['unknown'       => ''],
         255 => ['all'           => ''],
     ],
 
     'conversions' => [
+        'image' => [
+            'extension' => 'jpg',
+            'mime_type' => 'image/jpeg',
+        ],
         'video' => [
             'max_width' => '720',
             'max_height' => '720',
