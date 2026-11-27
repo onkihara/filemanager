@@ -602,8 +602,9 @@ class File extends Model
      */
     public function getOriginalFromVirtualpath(string $path) : Collection
     {
-        $virtualpath = dirname($path).'/';
+        $virtualpath = dirname($path) == '.' ? '/' : dirname($path).'/';
         $original = basename($path);
+        //info($virtualpath);info($original);
         return $this->where('Virtualpath',$virtualpath)->where('Original',$original)->get();
     }
 

@@ -20,6 +20,7 @@ class AWS
             'date' => $request->header('x-amz-date')
         ];
         $headers = array_merge($this->getSignedHeaders($request,$headers['signedheaders']),$headers);
+        //info('Headers for signature creation: ', $headers);
         return $this->createSignature($headers);
     }
 
@@ -33,7 +34,14 @@ class AWS
         $dateKey = hash_hmac('sha256', $matches[1], 'AWS4' . config('auth.s3.secret'), true);
         $dateRegionKey = hash_hmac('sha256', $matches[2], $dateKey, true);
         $dateRegionServiceKey = hash_hmac('sha256', 's3', $dateRegionKey, true);
+
         $signingKey = hash_hmac('sha256', 'aws4_request', $dateRegionServiceKey, true);
+        
+        // info('Headers: '.json_encode($headers));
+        // info('Path: '.$headers['path']);
+        // info('CanonicalRequest: '.$canonical_request);
+        // info('Filemanger - String to sign: '.$string_to_sign);
+        
         $signature = hash_hmac('sha256', $string_to_sign, $signingKey);
         return $signature;
     }
@@ -42,8 +50,9 @@ class AWS
 
     private function canonicalRequest(array $headers) : string
     {
+        $path = empty($headers['query']) ? $headers['path'] : rtrim($headers['path'],'/').'/';
         $cr = strtoupper($headers['method'])."\n";
-        $cr .= '/'.$headers['path']."\n";
+        $cr .= '/'.$path."\n";
         $cr .= $this->sortAndEncodeQueryString($headers['query'])."\n";
         $cr .= $this->canonicalHeaders($headers, $headers['signedheaders'])."\n";
         $cr .= "\n";

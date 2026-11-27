@@ -4,15 +4,16 @@ APP_KEY=base64:uowWCV7rPeDMsWKCfN5knmBxakYt2rg+6N/MgDC7dko=
 APP_DEBUG=true
 APP_URL=http://files.blikk.test
 
-PROFILE_URL=http://main.blikk.test
+PROFILE_URL=http://auth.blikk.test
+AVATAR_API_URL=${PROFILE_URL}/api/saveprofile
 
 # guzzle dev options
 APP_GUZZLE_PROXY=""
 APP_GUZZLE_VERIFY=false
 
-OAUTH_SERVER=http://main.blikk.test
+OAUTH_SERVER=http://auth.blikk.test
 OAUTH_CALLBACK=http://files.blikk.test/oauth/callback
-OAUTH_CLIENTID=9
+OAUTH_CLIENTID=5037a397-7f7a-4c44-b171-51a49b850b6f
 OAUTH_SECRET=eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9
 
 PROFILE_URL=http://main.blikk.test/auth

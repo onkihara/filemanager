@@ -39,7 +39,8 @@ class JWT
     static public function decode(string $token) : object
     {
         FirebaseJWT::$leeway = config('auth.jwt_leeway');
-        return FirebaseJWT::decode($token,config('auth.api.v1.secret'),[config('auth.api.v1.algo')]);
+        $result = FirebaseJWT::decode($token,config('auth.api.v1.secret'),[config('auth.api.v1.algo')]);
+        return $result;
     }
 
 

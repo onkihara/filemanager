@@ -49,8 +49,15 @@ Route::group([
      * Params: ['path' => to match virtualpath and original in files table (url-encoded)
      * Response: File
      */
-    Route::get('retreive','B3Controller@retreive');
+    Route::get('retrieve','B3Controller@retrieve');
 
+
+    /**
+     * Method: GET,
+     * Params: ['path' => to match virtualpath and original in files table (url-encoded)
+     * Response: File (stream)
+     */
+    Route::get('stream','B3Controller@retrieve');
 
 
     // JWT-Authentication required
@@ -58,14 +65,8 @@ Route::group([
         'middleware' => Jwt::class
     ], function() {
 
-       /**
-         * Method: POST,
-         * Params: ['path' => to match virtualpath and original in files table (url-encoded),
-                    'file' => Uploaded-File,
-                    'replace' => boolean (default: true) // replaces file with identical path
-         * Response: JSON
-         */
         Route::post('upload','B3Controller@upload');
+        Route::delete('delete','B3Controller@delete');
 
 
     });

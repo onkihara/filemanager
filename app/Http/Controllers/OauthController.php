@@ -26,7 +26,7 @@ class OauthController extends Controller
      */
     public function register() : Redirector|RedirectResponse
     {
-        return redirect(config('auth.oauth.server').'/auth/'.App::getLocale().'/register?backurl='.urlencode(url('/oauth/login')));
+        return redirect(config('auth.oauth.server').'/'.App::getLocale().'/register?backurl='.urlencode(url('/oauth/login')));
     }
 
      /**
@@ -40,7 +40,7 @@ class OauthController extends Controller
             'response_type' => 'code',
             'scope' => 'user-read',
         ]);
-        return redirect(config('auth.oauth.server').'/auth/'.App::getLocale().'/oauth/blikkauthorize?'.$query);
+        return redirect(config('auth.oauth.server').'/'.App::getLocale().'/oauth/blikkauthorize?'.$query);
     }
 
     /**
@@ -67,7 +67,7 @@ class OauthController extends Controller
         ];
 
         try {
-          $response = $http->post(config('auth.oauth.server').'/auth/oauth/token', $form_params);
+          $response = $http->post(config('auth.oauth.server').'/oauth/token', $form_params);
           $result = json_decode((string) $response->getBody(), true);
         } catch (\Throwable $exception) {
           // info($exception->getResponse()->getBody());
@@ -80,7 +80,7 @@ class OauthController extends Controller
         }
 
         // now get user information
-        $resp = $http->get(config('auth.oauth.server').'/auth/api/user', [
+        $resp = $http->get(config('auth.oauth.server').'/api/user', [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => $result['token_type'].' '.$result['access_token'],
@@ -121,7 +121,7 @@ class OauthController extends Controller
     session()->flush();
 
     //blikk-logout
-    return redirect(config('auth.oauth.server').'/auth/'.App::getLocale().'/logout?backurl='.urlencode(url('/')));
+    return redirect(config('auth.oauth.server').'/'.App::getLocale().'/logout?backurl='.urlencode(url('/')));
     }
 
 

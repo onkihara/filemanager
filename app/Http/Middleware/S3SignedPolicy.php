@@ -55,6 +55,7 @@ class S3SignedPolicy
         $signature = $aws->createSignatureFromRequest($request);
         $auth = $this->authHeader($request->header('authorization'));
         //info($request->method());info($request->fullUrl());info($request->all());info($signature);info($auth['Signature']);
+        //info('signature: '.$signature);info('auth signature: '.$auth['Signature']);
         if ($signature != $auth['Signature']) {
             throw new AuthorizationException('S3 signature mismatch!');
         }

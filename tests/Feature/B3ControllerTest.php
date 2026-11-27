@@ -65,7 +65,7 @@ class B3ControllerTest extends TestCase
     }
 
 
-    public function test_b3_route_retreive_file()
+    public function test_b3_route_retrieve_file()
     {
         // create test file in storage
         $file = Storage::disk('files')->path('raws/2021/03/1617204369_6064949155f13.jpg');
@@ -79,7 +79,7 @@ class B3ControllerTest extends TestCase
         // test with valid path should get File
         $pathexists = 'virt1/virt2/Patrick Süßkind.jpg';
         $params = http_build_query(['path' => urlencode($pathexists)]);
-        $response = $this->get($this->url.'/api/b3/v1/retreive'.'?'.$params);
+        $response = $this->get($this->url.'/api/b3/v1/retrieve'.'?'.$params);
         //$response->dump();
         $response->assertStatus(200);
         $this->assertEquals('image/jpeg',$response->headers->get('content-type'));

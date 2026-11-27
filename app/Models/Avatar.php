@@ -203,6 +203,7 @@ class Avatar extends Model
         }
         
         $result = json_decode($resp->getBody(),true);
+        //info('AvatarController::saveProfile() result: '.json_encode($result));
 
         if ($result['result'] != 'success') {
             $error_message = $result['message'] ?? trans('avatar.exceptions.saving_failed');

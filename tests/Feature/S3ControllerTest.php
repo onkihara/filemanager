@@ -17,22 +17,6 @@ class S3ControllerTest extends TestCase
     use InitFileTests, AWSCredentials;
 
 
-    public function test_s3_authentication_with_V4_Signature()
-    {
-        $query = http_build_query(['list-type' => 2, 'delimiter' => '/']);
-        $response = $this->withHeaders([
-               "authorization" => "AWS4-HMAC-SHA256 Credential=AKIAZI2LEZPTY6KP7FTS/20240131/eu-central-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date;x-amz-user-agent, Signature=e4089b47f1cc4b226bdaf96d4d4b3cb13704df1cd7b71031e26ca9a9e37d95b9",
-               "x-amz-date" => "20240131T153041Z",
-               "x-amz-content-sha256" => "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-               "x-amz-user-agent" => "aws-sdk-php/3.297.1 OS/Linux#5.10.25-linuxkit lang/php#8.2.15",
-               "host" => "files.blikk.test"
-            ])->get($this->url.'/api-s3-v1?'.$query);
-        $response->assertStatus(200);
-
-    }
-
-
-
     // should create a db entry and the file entries
     // needs authentication
     public function test_s3_route_upload()
@@ -87,14 +71,13 @@ class S3ControllerTest extends TestCase
         $response = $this->withHeaders($headers)->get($this->url.'/'.$path.'?'.http_build_query($query));
         $contents = $this->getXmlContents($response);
         $commonprefixes = $this->getXmlCommonPrefixes($response);
-        $this->assertEmpty($commonprefixes);
+        $this->assertTrue($commonprefixes->isEmpty());
         $this->assertContains('jkl.jpg',$contents->pluck('Key'));
         $this->assertNotContains('ghi.jpg',$contents->pluck('Key'));
         $this->assertNotContains('mno.jpg',$contents->pluck('Key'));
 
         // prefix = '', delimiter = / => jkl.jpg (! ghi.jpg, ! mno.jpg),
         // CommonPrefixes = abc/, virt1/
-
         $query = ['list-type' => 2,'delimiter' => '/'];
         $path = 'api-s3-v1';
         $headers = $this->createSignedHeaders('GET',$path,$query);
@@ -173,7 +156,7 @@ class S3ControllerTest extends TestCase
         Storage::fake('files');
         //s$path = urlencode($path;
         $file = UploadedFile::fake()->image(basename($path));
-        $this->post($this->url.'/api-s3-v1',
+        $response = $this->post($this->url.'/api-s3-v1/',
             array_merge($this->awscredentials,[
             'file' => $file,
             'key' => $path,

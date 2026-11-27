@@ -114,7 +114,7 @@ class FilesController extends Controller
                     Storage::disk($file->getFiledisk())->get($file->getFilepath())
                 )->response();
             } catch (\Exception $e) {
-                $resp = response()->file($file->absfpath.$file->Filename,[
+                $resp = response()->file(Storage::disk($file->getFiledisk())->path($file->getFilepath()),[
                     'Content-Type' => $file->MimeType,
                     'Content-Disposition' => 'inline; filename="'.$file->Original.'"'
                 ]);
@@ -248,6 +248,7 @@ class FilesController extends Controller
             'FileID' => 'required',
             'Scope' => 'required|string'
         ]);
+
 
         // get real file id if uuid given
         $file = File::byId($request->input('FileID'));

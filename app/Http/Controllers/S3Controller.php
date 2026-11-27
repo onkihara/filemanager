@@ -43,7 +43,7 @@ class S3Controller extends B3Controller
             return $this->headObject($request,$key);
         }
 
-        throw new \Exception('Command not implemented!');
+        throw new \Exception('Command not implemented: '.$request->fullUrl());
     }
 
     /**
@@ -156,7 +156,7 @@ class S3Controller extends B3Controller
      * @param Request $request
      * @return Response
      */
-    public function delete(Request $request, string $key) : Response
+    public function delete(Request $request, string $key = '') : Response|JsonResponse
     {
         $files = (new File)->getOriginalFromVirtualpath($key);
         foreach ($files as $file) {
@@ -180,10 +180,11 @@ class S3Controller extends B3Controller
             if (strpos($prefix, $delimiter) !== false) {
                 $query = $fm->where('Virtualpath','like',$prefix);
             } else {
-                $query = $fm->where('Original','like',$prefix.'%');
+              $query = $fm->where('Original','like',$prefix.'%');
             }
         } else {
-            $query = $fm->where('Virtualpath',$prefix);
+            //$prefix = '/';
+            $query = $fm->where('Virtualpath','/');
         }
         $files = $query->get();
 

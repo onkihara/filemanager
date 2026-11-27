@@ -18,7 +18,7 @@ class B3Controller extends Controller
      * Retreive File-Data
      * @see routes/b3.php
      */
-    public function retreive(Request $request, File $file) : Response|JsonResponse
+    public function retrieve(Request $request, File $file) : Response|JsonResponse
     {
         $request->validate([
             'path' => 'required|string'
@@ -48,9 +48,13 @@ class B3Controller extends Controller
             }    
         }
 
-        // @TODO other file-types
-
-        return response()->json(['success' => false, 'message' => 'File not retreivable!'],204);
+        // other file-types
+        try {
+            return Storage::disk($file->getFiledisk())->response($file->getFilepath());
+        } catch (\Throwable $e) {
+            return response()->json(['success' => false, 'message' => 'File not retreivable: '.$e->getMessage()],204);
+        }
+        
     }
 
 
@@ -128,7 +132,7 @@ class B3Controller extends Controller
 
         $uploaded_file = $request->file('file');
         $path = urldecode($request->input('path'));
-        $vpath = dirname($path) == '.' ? '' : dirname($path).'/';
+        $vpath = dirname($path) == '.' ? '/' : dirname($path).'/';
 
         $payload = $this->getPayloadFromToken($request);
         $request->merge(['userid' => $payload->userid ?? 0]);
@@ -158,6 +162,29 @@ class B3Controller extends Controller
             'uuid' => $filemodel->UUID
        ]);
 
+    }
+
+
+    public function delete(Request $request, string $key = '') : Response|JsonResponse
+    {
+        $request->validate([
+            'path' => 'required|string'
+        ]);
+
+        $path = urldecode($request->input('path'));
+        $files = (new File)->getOriginalFromVirtualpath($path);
+
+        if ($files->isEmpty()) {
+            return response()->json(['success' => false, 'message' => 'filemanager.delete.notfound'],500);
+        }
+
+        foreach ($files as $file) {
+            if ( ! $file->delete()) {
+                return response()->json(['success' => false, 'message' => 'filemanager.delete.notdeletable'],500);
+            }
+        }
+
+        return response()->json(['success' => true]);
     }
 
 
