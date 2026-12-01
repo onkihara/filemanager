@@ -19,3 +19,5 @@ storage/*.tmp
 storage/framework
 storage/debugbar
 storage/logs
+.env.testing
+.phpunit.cache/test-results
