@@ -10,14 +10,21 @@ vendor
 
 .phpunit.result.cache
 .phpunit.result.cache.*
-artisan
 public/css
 public/js
+public/build
+public/fonts-manifest.dev.json
+public/hot
+public/storage
+bootstrap/cache
 storage/*.key
 storage/*.cache
 storage/*.tmp
 storage/framework
 storage/debugbar
 storage/logs
-.env.testing
+storage/pail
+_ide_helper.php
+Homestead.json
+Homestead.yaml
 .phpunit.cache/test-results
