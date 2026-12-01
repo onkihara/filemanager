@@ -28,7 +28,7 @@ jobs:
       TARGET_GID: 82
       APP_NAME: filemanager_
       DEPLOY_PATH: /apps/www/filemanager_
-      DEPLOY_OPTIMIZE_URL: https://filemanager_.blikk.it/optimize.php
+      DEPLOY_OPTIMIZE_URL: https://filemanager.blikk.it/optimize.php
 
     steps:
       - name: Checkout
@@ -138,6 +138,7 @@ jobs:
             "sudo -n /apps/scripts/laravel-fix-permissions.sh '$APP_NAME' '$TARGET_UID' '$TARGET_GID'"
 
       - name: Optimize installation
+        continue-on-error: true
         run: wget "$DEPLOY_OPTIMIZE_URL"
 
       - name: Remove SSH key
