@@ -78,20 +78,14 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts"
 
-      - name: Create remote directories not deployed
+      - name: Create remote directory if not exists
         run: |
           ssh \
             -i "$HOME/.ssh/id_ed25519" \
             -p "$DEPLOY_PORT" \
             -o StrictHostKeyChecking=yes \
             "$SSH_USER@$SSH_HOST" \
-            "mkdir -p \
-              '$DEPLOY_PATH/storage/app/private' \
-              '$DEPLOY_PATH/storage/app/public' \
-              '$DEPLOY_PATH/storage/framework/cache/data' \
-              '$DEPLOY_PATH/storage/framework/sessions' \
-              '$DEPLOY_PATH/storage/framework/testing' \
-              '$DEPLOY_PATH/storage/logs'"
+            "mkdir -p '$DEPLOY_PATH'"
 
       - name: Re-Set Laravel writable directory ownership via sudoer-script
         run: |
@@ -127,6 +121,21 @@ jobs:
             --exclude='*' \
             ./ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
 
+
+      - name: Create remote directories not deployed
+        run: |
+          ssh \
+            -i "$HOME/.ssh/id_ed25519" \
+            -p "$DEPLOY_PORT" \
+            -o StrictHostKeyChecking=yes \
+            "$SSH_USER@$SSH_HOST" \
+            "mkdir -p \
+              '$DEPLOY_PATH/storage/app/private' \
+              '$DEPLOY_PATH/storage/app/public' \
+              '$DEPLOY_PATH/storage/framework/cache/data' \
+              '$DEPLOY_PATH/storage/framework/sessions' \
+              '$DEPLOY_PATH/storage/framework/testing' \
+              '$DEPLOY_PATH/storage/logs'"
 
       - name: Set Laravel writable directory ownership via sudoer-script
         run: |
