@@ -43,7 +43,7 @@ jobs:
 
       - name: Create dirs for composer post-install scripts and sqlite database
         run: |
-          mkdir -pbootstrap/cache
+          mkdir -p bootstrap/cache
           mkdir -p storage/framework/views
       # touch database/database.sqlite
 
