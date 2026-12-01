@@ -19,7 +19,6 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
-      APP_NAME: filemanager_
       SSH_HOST: ${{ secrets.SSH_HOST }}
       SSH_USER: ${{ secrets.SSH_USER }}
       SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
@@ -27,8 +26,9 @@ jobs:
       DEPLOY_PORT: ${{ secrets.SSH_PORT || '22' }}
       TARGET_UID: 82
       TARGET_GID: 82
-      DEPLOY_PATH: /apps/www/$APP_NAME
-      DEPLOY_OPTIMIZE_URL: https://$APP_NAME.blikk.it/optimize.php
+      APP_NAME: filemanager_
+      DEPLOY_PATH: /apps/www/filemanager_
+      DEPLOY_OPTIMIZE_URL: https://filemanager_.blikk.it/optimize.php
 
     steps:
       - name: Checkout
