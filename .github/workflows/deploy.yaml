@@ -63,7 +63,7 @@ jobs:
       - name: Install dependencies and build assets
         run: |
           npm ci
-          npm run build
+          npm run production
 
       - name: Configure SSH
         run: |
