@@ -28,7 +28,7 @@ jobs:
       TARGET_GID: 82
       APP_NAME: filemanager
       DEPLOY_PATH: /apps/www/filemanager
-      DEPLOY_OPTIMIZE_URL: https://filemanager.blikk.it/optimize.php
+      DEPLOY_OPTIMIZE_URL: https://files.blikk.it/optimize.php
 
     steps:
       - name: Checkout
