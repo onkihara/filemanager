@@ -148,7 +148,7 @@ jobs:
 
       - name: Optimize installation
         continue-on-error: true
-        run: wget "$DEPLOY_OPTIMIZE_URL"
+        run: wget -O optimize.txt "$DEPLOY_OPTIMIZE_URL" && cat optimize.txt
 
       - name: Remove SSH key
         if: always()
