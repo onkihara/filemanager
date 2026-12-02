@@ -3,7 +3,10 @@
 $out = [];
 $artisan = dirname(__FILE__).'/../artisan';
 
-$result = exec("php $artisan optimize", $out);
+exec("php $artisan cache:clear", $out);
+exec("php $artisan config:clear", $out);
+exec("php $artisan config:cache", $out);
+// omit the routes cache
 
 foreach ($out as $o) {
     if (! empty($o)) {

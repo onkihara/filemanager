@@ -111,10 +111,10 @@ return [
      // blikk-oauth
 
     'oauth' => [
-        'server' => env('APP_ENV') == 'local' ? env('OAUTH_SERVER') : 'https://www.blikk.it',
+        'server' => env('OAUTH_SERVER'),
         'client_id' => env('OAUTH_CLIENTID'),
         'client_secret' => env('OAUTH_SECRET'),
-        'callback' => env('APP_ENV') == 'local' ? env('OAUTH_CALLBACK') : '',
+        'callback' => env('OAUTH_CALLBACK'),
 
     ],
 

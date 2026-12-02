@@ -33,12 +33,12 @@ return [
 
         'files' => [
             'driver' => 'local',
-            'root' => base_path('../files'),
+            'root' => env('APP_ENV') === 'local' || env('APP_ENV') === 'testing' ? base_path('../files') : storage_path('files'),
         ],
 
         'thumbs' => [
             'driver' => 'local',
-            'root' => base_path('../files'),
+            'root' => env('APP_ENV') === 'local' || env('APP_ENV') === 'testing' ? base_path('../files') : storage_path('files'),
         ],
 
        'local' => [
